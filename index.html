@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guilherme Mandarin Review Game</title>
+<style>
+  :root{--good:#22c55e;--bad:#ef4444;--dark:#17202a;--card:rgba(255,255,255,.92);--gold:#facc15;}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--dark);min-height:100vh;background:#1b1b1b url('https://images.unsplash.com/photo-1519305124423-5ccccff55da9?auto=format&fit=crop&w=1800&q=80') center/cover fixed no-repeat;}
+  body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(0,0,0,.58),rgba(80,50,10,.35));z-index:-1}
+  .wrap{max-width:1050px;margin:0 auto;padding:28px}.card{background:var(--card);border-radius:24px;padding:28px;box-shadow:0 18px 55px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
+  h1,h2{margin-top:0}.center{text-align:center}.btn{border:0;border-radius:14px;padding:13px 20px;font-size:17px;font-weight:700;cursor:pointer;background:#2563eb;color:white;margin:8px;box-shadow:0 4px 12px rgba(0,0,0,.18)}.btn.secondary{background:#334155}.btn.warn{background:#f59e0b}.btn:disabled{opacity:.55;cursor:not-allowed}
+  .topbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}.pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}.progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;flex:1;min-width:170px}.bar{height:100%;width:0;background:#22c55e;transition:.25s}
+  .hanzi{display:block;font-size:1.3em;font-weight:800;line-height:1.15}.pinyin{display:block;font-size:.72em;color:#475569;font-weight:600;margin-top:2px}.zhbig .hanzi{font-size:2em}.zhbig .pinyin{font-size:1em}.question{font-size:26px;font-weight:800;margin:22px 0}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.option,.answerBox,.tile{border:3px solid transparent;border-radius:16px;background:white;padding:16px;font-size:18px;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center}.option:hover,.tile:hover{border-color:#60a5fa}.correct{border-color:var(--good)!important;background:#dcfce7!important}.wrong{border-color:var(--bad)!important;background:#fee2e2!important}.feedback{font-weight:800;min-height:32px;margin:16px 0;font-size:20px}.dragArea{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.answerBox{min-height:86px;justify-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:8px;border:3px dashed #94a3b8;cursor:default}.tile{user-select:none}.tile.used{opacity:.35}.small{font-size:14px;color:#475569}.hidden{display:none}.reviewTable{width:100%;border-collapse:collapse;background:white;border-radius:16px;overflow:hidden}.reviewTable th,.reviewTable td{border-bottom:1px solid #e5e7eb;padding:10px;vertical-align:top}.menu{display:flex;justify-content:center;flex-wrap:wrap;margin-top:22px}.levelCard{background:rgba(255,255,255,.78);border-radius:18px;padding:18px;margin:10px}.scoreNum{font-size:58px;font-weight:900;color:#14532d}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app" class="card"></div></div>
+<script>
+const vocab = [
+ {zh:'你好',py:'nǐ hǎo',en:'hello'}, {zh:'叫',py:'jiào',en:'to be called / to call'}, {zh:'什麼',py:'shénme',en:'what'}, {zh:'名字',py:'míngzi',en:'name'}, {zh:'很',py:'hěn',en:'very'}, {zh:'高興',py:'gāoxìng',en:'happy / glad'}, {zh:'認識',py:'rènshi',en:'to know / to meet'}, {zh:'你',py:'nǐ',en:'you'}, {zh:'我',py:'wǒ',en:'I / me'}, {zh:'他',py:'tā',en:'he / him'}, {zh:'她',py:'tā',en:'she / her'}, {zh:'是',py:'shì',en:'to be / yes'}, {zh:'不是',py:'bú shì',en:'not to be'}, {zh:'學生',py:'xuéshēng',en:'student'}, {zh:'老師',py:'lǎoshī',en:'teacher'}, {zh:'也',py:'yě',en:'also / too'}, {zh:'朋友',py:'péngyǒu',en:'friend'}, {zh:'這',py:'zhè',en:'this'}, {zh:'那',py:'nà',en:'that'}, {zh:'個',py:'ge',en:'general measure word'}, {zh:'同學',py:'tóngxué',en:'classmate'}, {zh:'呢',py:'ne',en:'follow-up question particle'}, {zh:'誰',py:'shéi',en:'who'}, {zh:'早安',py:'zǎo’ān',en:'good morning'}, {zh:'今天',py:'jīntiān',en:'today'}, {zh:'好',py:'hǎo',en:'good / okay'}, {zh:'謝謝',py:'xièxie',en:'thanks'}, {zh:'要',py:'yào',en:'want / need to'}, {zh:'去',py:'qù',en:'to go'}, {zh:'學',py:'xué',en:'to learn'}, {zh:'中文',py:'Zhōngwén',en:'Chinese language'}, {zh:'上課',py:'shàngkè',en:'to attend class'}, {zh:'對',py:'duì',en:'correct / yes'}, {zh:'班',py:'bān',en:'class group'}, {zh:'幾',py:'jǐ',en:'how many'}, {zh:'一起',py:'yìqǐ',en:'together'}, {zh:'走吧',py:'zǒu ba',en:'let’s go'}, {zh:'男生',py:'nánshēng',en:'boy / male student'}, {zh:'女生',py:'nǚshēng',en:'girl / female student'}, {zh:'一',py:'yī',en:'one'}, {zh:'二',py:'èr',en:'two'}, {zh:'兩',py:'liǎng',en:'two'}, {zh:'三',py:'sān',en:'three'}, {zh:'四',py:'sì',en:'four'}, {zh:'五',py:'wǔ',en:'five'}, {zh:'六',py:'liù',en:'six'}, {zh:'七',py:'qī',en:'seven'}, {zh:'八',py:'bā',en:'eight'}, {zh:'九',py:'jiǔ',en:'nine'}, {zh:'十',py:'shí',en:'ten'}, {zh:'家',py:'jiā',en:'home / family'}, {zh:'爸爸',py:'bàba',en:'dad'}, {zh:'媽媽',py:'māma',en:'mom'}, {zh:'哥哥',py:'gēge',en:'older brother'}, {zh:'姐姐',py:'jiějie',en:'older sister'}, {zh:'弟弟',py:'dìdi',en:'younger brother'}, {zh:'妹妹',py:'mèimei',en:'younger sister'}, {zh:'爺爺',py:'yéye',en:'grandpa'}, {zh:'奶奶',py:'nǎinai',en:'grandma'}, {zh:'狗',py:'gǒu',en:'dog'}, {zh:'貓',py:'māo',en:'cat'}, {zh:'歲',py:'suì',en:'years old'}, {zh:'喜歡',py:'xǐhuān',en:'to like'}, {zh:'可愛',py:'kě’ài',en:'cute'}, {zh:'老',py:'lǎo',en:'old'}, {zh:'隻',py:'zhī',en:'measure word for animals'}, {zh:'還有',py:'hái yǒu',en:'also have / and'}, {zh:'更',py:'gèng',en:'even more'}, {zh:'牛肉麵',py:'niúròumiàn',en:'beef noodles'}, {zh:'咖哩飯',py:'gālífàn',en:'curry rice'}, {zh:'睡覺',py:'shuìjiào',en:'to sleep'}, {zh:'餓',py:'è',en:'hungry'}, {zh:'餐廳',py:'cāntīng',en:'restaurant'}, {zh:'吃',py:'chī',en:'to eat'}, {zh:'吃飯',py:'chīfàn',en:'to eat / have a meal'}, {zh:'會',py:'huì',en:'will / can'}, {zh:'課',py:'kè',en:'class / lesson'}, {zh:'哪',py:'nǎ',en:'which'}, {zh:'哪裡',py:'nǎlǐ',en:'where'}, {zh:'昨天',py:'zuótiān',en:'yesterday'}, {zh:'明天',py:'míngtiān',en:'tomorrow'}, {zh:'在',py:'zài',en:'at / in / on'}, {zh:'學校',py:'xuéxiào',en:'school'}, {zh:'台北',py:'Táiběi',en:'Taipei'}, {zh:'喝',py:'hē',en:'to drink'}, {zh:'水',py:'shuǐ',en:'water'}, {zh:'看書',py:'kàn shū',en:'to read'}, {zh:'聽音樂',py:'tīng yīnyuè',en:'to listen to music'}, {zh:'唱歌',py:'chàng gē',en:'to sing'}, {zh:'做飯',py:'zuòfàn',en:'to cook'}, {zh:'運動',py:'yùndòng',en:'to exercise'}, {zh:'跳舞',py:'tiàowǔ',en:'to dance'}, {zh:'游泳',py:'yóuyǒng',en:'to swim'}, {zh:'不',py:'bù',en:'not'}, {zh:'和',py:'hé',en:'and'}, {zh:'但是',py:'dànshì',en:'but'}, {zh:'不然',py:'bùrán',en:'otherwise / how about'}, {zh:'每天',py:'měitiān',en:'every day'}, {zh:'懶蟲',py:'lǎnchóng',en:'lazybones'}
+];
+function zh(t,p,cls=''){return `<span class="${cls}"><span class="hanzi">${t}</span><span class="pinyin">${p}</span></span>`}
+const zmap=Object.fromEntries(vocab.map(v=>[v.zh,v.py]));
+function Z(t){return zh(t,zmap[t]||'', '');}
+const translationQ = [
+ {en:'I am a student.', ans:['我','是','學生'], extra:['老師','也','叫','水']},
+ {en:'I am not a teacher.', ans:['我','不是','老師'], extra:['學生','也','很','去']},
+ {en:'What is your name?', ans:['你','叫','什麼','名字'], extra:['誰','是','老師','嗎']},
+ {en:'My name is Wang Xiaoming.', ans:['我','叫','王小明'], extra:['老師','學生','什麼','也']},
+ {en:'I am also a student.', ans:['我','也','是','學生'], extra:['老師','叫','不','家']},
+ {en:'I am very happy to meet you.', ans:['我','很','高興','認識','你'], extra:['也','叫','老師','去']},
+ {en:'This is my friend.', ans:['這','是','我','的','朋友'], extra:['那','學生','老師','叫']},
+ {en:'Who is that person?', ans:['那','個','人','是','誰'], extra:['什麼','名字','叫','幾']},
+ {en:'I do not know him.', ans:['我','不','認識','他'], extra:['也','很','老師','水']},
+ {en:'Good morning, Xiaoming!', ans:['早安','小明'], extra:['謝謝','今天','你好','老師']},
+ {en:'How are you today?', ans:['你','今天','好','嗎'], extra:['幾','個','去','家']},
+ {en:'I am very good, thanks.', ans:['我','很','好','謝謝'], extra:['也','去','學生','誰']},
+ {en:'Do you study Chinese?', ans:['你','學','中文','嗎'], extra:['老師','要','幾','個']},
+ {en:'I am also studying Chinese.', ans:['我','也','在','學','中文'], extra:['去','吃','睡覺','老師']},
+ {en:'How many people are in your class?', ans:['你們','班','有','幾','個','人'], extra:['家','狗','學生','喜歡']},
+ {en:'Our class has five people.', ans:['我們','班','有','五','個','人'], extra:['三','隻','狗','老師']},
+ {en:'There are two boys and three girls.', ans:['有','兩','個','男生','三','個','女生'], extra:['四','老師','狗','隻']},
+ {en:'Let’s go to school together.', ans:['我們','一起','去','學校','吧'], extra:['家','餐廳','吃飯','睡覺']},
+ {en:'Who is in your family?', ans:['你','家','有','誰'], extra:['什麼','幾','歲','嗎']},
+ {en:'My family has four people.', ans:['我','家','有','四','個','人'], extra:['隻','狗','貓','歲']},
+ {en:'I have dad, mom, older sister, and me.', ans:['我','有','爸爸','媽媽','姐姐','還有','我'], extra:['哥哥','老師','學生','狗']},
+ {en:'I have one dog.', ans:['我','有','一','隻','狗'], extra:['個','貓','老師','家']},
+ {en:'How old is it?', ans:['牠','幾','歲','了'], extra:['誰','名字','叫','嗎']},
+ {en:'My dog is eight years old.', ans:['我','的','狗','八','歲','了'], extra:['貓','七','隻','個']},
+ {en:'Do you like dogs?', ans:['你','喜歡','狗','嗎'], extra:['貓','很','更','有']},
+ {en:'I like cats more.', ans:['我','更','喜歡','貓'], extra:['狗','很','有','叫']},
+ {en:'The name is very cute.', ans:['名字','很','可愛'], extra:['老','誰','叫','歲']},
+ {en:'Where are you?', ans:['你','在','哪裡'], extra:['誰','什麼','幾','叫']},
+ {en:'I am sleeping at home.', ans:['我','在','家','睡覺'], extra:['餐廳','吃飯','去','學校']},
+ {en:'I am very hungry.', ans:['我','很','餓'], extra:['好','老','可愛','課']},
+ {en:'I want to go to the restaurant to eat.', ans:['我','要','去','餐廳','吃飯'], extra:['學校','睡覺','家','上課']},
+ {en:'Do you want to go?', ans:['你','要','不要','去'], extra:['會','在','吃','嗎']},
+ {en:'I also want to go.', ans:['我','也','要','去'], extra:['在','很','課','水']},
+ {en:'Where are you going tomorrow?', ans:['你','明天','要','去','哪裡'], extra:['昨天','今天','吃','睡覺']},
+ {en:'I have no class tomorrow.', ans:['我','明天','沒有','課'], extra:['有','今天','家','餐廳']},
+ {en:'I will sleep at home.', ans:['我','會','在','家','睡覺'], extra:['去','學校','吃飯','餐廳']},
+ {en:'I am at home.', ans:['我','在','家'], extra:['去','要','學校','餐廳']},
+ {en:'She eats at the restaurant.', ans:['她','在','餐廳','吃飯'], extra:['家','睡覺','要','中文']},
+ {en:'We have class at school.', ans:['我們','在','學校','上課'], extra:['餐廳','吃飯','睡覺','去']},
+ {en:'I want water.', ans:['我','要','水'], extra:['喝','吃','中文','課']},
+ {en:'She wants to drink water.', ans:['她','要','喝','水'], extra:['吃飯','學校','在','狗']},
+ {en:'He does not want to have class.', ans:['他','不要','上課'], extra:['要','去','吃飯','水']},
+ {en:'What do you like to do?', ans:['你','喜歡','做','什麼'], extra:['叫','名字','誰','嗎']},
+ {en:'I like reading and listening to music.', ans:['我','喜歡','看書','和','聽音樂'], extra:['唱歌','做飯','但是','跳舞']},
+ {en:'I also like listening to music.', ans:['我','也','喜歡','聽音樂'], extra:['看書','唱歌','不','和']},
+ {en:'But I do not like reading.', ans:['但是','我','不','喜歡','看書'], extra:['也','和','做飯','跳舞']},
+ {en:'I like singing.', ans:['我','喜歡','唱歌'], extra:['跳舞','看書','不','也']},
+ {en:'I like singing and dancing at the same time.', ans:['我','喜歡','一邊','唱歌','一邊','跳舞'], extra:['和','但是','聽音樂','做飯']},
+ {en:'I also like cooking.', ans:['我','還','喜歡','做飯'], extra:['吃飯','看書','不','但是']},
+ {en:'I do not like cooking. I like eating.', ans:['我','不','喜歡','做飯','我','喜歡','吃飯'], extra:['唱歌','跳舞','但是','和']}
+];
+const qa = [
+ {q:['你','叫','什麼','名字'], a:['我叫Guilherme。','我是老師。','我很餓。','我去學校。','我有一隻狗。'], c:0},
+ {q:['你','是','學生','嗎'], a:['是，我是學生。','我叫小明。','我在餐廳。','我喜歡貓。','我有三個人。'], c:0},
+ {q:['你','今天','好','嗎'], a:['我很好，謝謝。','我叫王小明。','他是誰？','我沒有課。','我去吃飯。'], c:0},
+ {q:['你','家','有','幾','個','人'], a:['我家有四個人。','我很高興。','我在家睡覺。','我喜歡唱歌。','那個人是誰？'], c:0},
+ {q:['你','有','狗','嗎'], a:['我有一隻狗。','我是老師。','我在學校。','我叫咖哩飯。','我很好。'], c:0},
+ {q:['牠','幾','歲','了'], a:['牠八歲了。','牠叫什麼？','我有狗。','我喜歡狗。','牠在餐廳。'], c:0},
+ {q:['你','在哪裡'], a:['我在家。','我叫小明。','我是學生。','我喜歡貓。','我有四個人。'], c:0},
+ {q:['你','要','去','哪裡'], a:['我要去學校。','我在家睡覺。','我很好。','我有一隻貓。','我是老師。'], c:0},
+ {q:['你','明天','有','課','嗎'], a:['我明天沒有課。','我叫Guilherme。','我喜歡狗。','我家有四個人。','我很好。'], c:0},
+ {q:['你','喜歡','做','什麼'], a:['我喜歡看書。','我在學校。','我有三個人。','我是學生嗎？','他叫什麼名字？'], c:0},
+ {q:['你','喜歡','狗','嗎'], a:['我喜歡狗，但是我更喜歡貓。','我在餐廳吃飯。','我叫小美。','我有五個同學。','我不要水。'], c:0},
+ {q:['你','要','不要','去'], a:['我要去。','我在家。','我有狗。','我叫小明。','我喜歡唱歌。'], c:0},
+ {q:['你們','班','有','幾','個','學生'], a:['我們班有三個學生。','我家有一隻狗。','我在餐廳吃飯。','我很餓。','我不喜歡做飯。'], c:0},
+ {q:['那','個','人','是','誰'], a:['他是我的朋友。','我叫王小明。','我在家。','我喜歡游泳。','我有五個人。'], c:0},
+ {q:['你','喜歡','做飯','嗎'], a:['我不喜歡做飯，我喜歡吃飯。','我在學校上課。','我有兩個男生。','他很老。','這是什麼？'], c:0}
+];
+let mode='all', level=0, idx=0, questions=[], wrongs=[], score=0, total=0, locked=false, selected=[];
+const app=document.getElementById('app');
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function pick(arr,n){return shuffle(arr).slice(0,n)}
+function renderHome(){app.innerHTML=`<div class="center"><h1>🍄 Welcome, Guilherme!</h1><p style="font-size:22px">Mandarin Review Game — Lessons 1–5</p><div class="levelCard"><b>3 Levels</b><br>Vocabulary → Drag Translation → Q&A</div><div class="menu"><button class="btn" onclick="start('all')">Start Full Game</button><button class="btn secondary" onclick="start('vocab')">Vocabulary Only</button><button class="btn secondary" onclick="start('trans')">Translation Only</button><button class="btn secondary" onclick="start('qa')">Q&A Only</button></div><p class="small">All Chinese appears with characters above pinyin.</p></div>`}
+function header(title){let pct=questions.length?Math.round(idx/questions.length*100):0;return `<div class="topbar"><span class="pill">${title}</span><span class="pill">Question ${Math.min(idx+1,questions.length)} / ${questions.length}</span><span class="pill">Score: ${score}</span><div class="progress"><div class="bar" style="width:${pct}%"></div></div></div>`}
+function start(m){mode=m;wrongs=[];score=0;total=0; if(m==='all'||m==='vocab'){level=1;prepVocab()} else if(m==='trans'){level=2;prepTrans()} else {level=3;prepQA()} }
+function prepVocab(){idx=0;questions=shuffle(vocab).map(v=>({type:Math.random()<.5?'zh2en':'en2zh',item:v}));renderVocab()}
+function renderVocab(){locked=false;let q=questions[idx];let item=q.item;let opts;if(q.type==='zh2en'){opts=shuffle([item.en,...pick(vocab.filter(v=>v.en!==item.en),3).map(v=>v.en)]);app.innerHTML=header('Level 1: Vocabulary')+`<div class="question zhbig">${zh(item.zh,item.py)}</div><p>Choose the correct English meaning.</p><div class="options">${opts.map(o=>`<button class="option" onclick="checkVocab(this,'${escapeAttr(o)}','${escapeAttr(item.en)}')">${o}</button>`).join('')}</div><div id="fb" class="feedback"></div><button id="next" class="btn hidden" onclick="next()">Next</button>`}else{opts=shuffle([item,...pick(vocab.filter(v=>v.zh!==item.zh),3)]);app.innerHTML=header('Level 1: Vocabulary')+`<div class="question">${item.en}</div><p>Choose the correct Chinese word.</p><div class="options">${opts.map(o=>`<button class="option" onclick="checkVocab(this,'${escapeAttr(o.zh)}','${escapeAttr(item.zh)}')">${zh(o.zh,o.py)}</button>`).join('')}</div><div id="fb" class="feedback"></div><button id="next" class="btn hidden" onclick="next()">Next</button>`}}
+function escapeAttr(s){return String(s).replace(/'/g,"&#39;").replace(/"/g,'&quot;')}
+function checkVocab(btn,chosen,correct){if(locked)return;locked=true;total++;let ok=chosen===correct;if(ok){score++;btn.classList.add('correct');fb.textContent='Correct!'}else{btn.classList.add('wrong');fb.textContent='Not quite. The correct answer is highlighted in green.';wrongs.push({level:'Vocabulary',question:questions[idx].type==='zh2en'?questions[idx].item.zh:questions[idx].item.en,your:chosen,correct});[...document.querySelectorAll('.option')].forEach(b=>{if(b.textContent.trim()===correct||b.innerText.includes(correct))b.classList.add('correct')})}document.getElementById('next').classList.remove('hidden')}
+function prepTrans(){idx=0;questions=shuffle(translationQ).slice(0,50);renderTrans()}
+function renderTrans(){locked=false;selected=[];let q=questions[idx];let tiles=shuffle([...q.ans,...q.extra]);app.innerHTML=header('Level 2: Drag Translation')+`<div class="question">${q.en}</div><p>Drag or click the correct word blocks into the answer box. Some blocks are extra.</p><div id="answer" class="answerBox" ondragover="event.preventDefault()" ondrop="dropTile(event)"></div><div class="dragArea" id="tiles">${tiles.map((t,i)=>tileHTML(t,i)).join('')}</div><button class="btn" onclick="checkTrans()">Check</button><button class="btn secondary" onclick="clearAnswer()">Clear</button><div id="fb" class="feedback"></div><button id="next" class="btn hidden" onclick="next()">Next</button>`}
+function tileHTML(t,i){return `<div class="tile" draggable="true" id="tile${i}" data-word="${t}" ondragstart="event.dataTransfer.setData('id',this.id)" onclick="addTile(this)">${zh(t,zmap[t]||'')}</div>`}
+function addTile(el){if(el.classList.contains('used')||locked)return;selected.push(el.dataset.word);el.classList.add('used');document.getElementById('answer').insertAdjacentHTML('beforeend',`<span class="tile">${zh(el.dataset.word,zmap[el.dataset.word]||'')}</span>`)}
+function dropTile(ev){let el=document.getElementById(ev.dataTransfer.getData('id')); if(el)addTile(el)}
+function clearAnswer(){if(locked)return;selected=[];document.getElementById('answer').innerHTML='';document.querySelectorAll('.tile.used').forEach(t=>t.classList.remove('used'))}
+function checkTrans(){if(locked)return;locked=true;total++;let q=questions[idx];let ok=JSON.stringify(selected)===JSON.stringify(q.ans);let ans=document.getElementById('answer');if(ok){score++;ans.classList.add('correct');fb.textContent='Correct!'}else{ans.classList.add('wrong');fb.innerHTML='Not quite. Correct answer:<br><div class="answerBox correct">'+q.ans.map(t=>`<span class="tile">${zh(t,zmap[t]||'')}</span>`).join('')+'</div>';wrongs.push({level:'Translation',question:q.en,your:selected.join(' / ')||'(blank)',correct:q.ans.join(' / ')})}document.getElementById('next').classList.remove('hidden')}
+function prepQA(){idx=0;questions=shuffle(qa);renderQA()}
+function renderQA(){locked=false;let q=questions[idx];let opts=shuffle(q.a.map((x,i)=>({x,i})));app.innerHTML=header('Level 3: Q&A')+`<div class="question zhbig">${q.q.map(t=>zh(t,zmap[t]||'')).join(' ')}</div><p>Choose the best answer.</p><div class="options">${opts.map(o=>`<button class="option" onclick="checkQA(this,${o.i})">${sentenceZh(o.x)}</button>`).join('')}</div><div id="fb" class="feedback"></div><button id="next" class="btn hidden" onclick="next()">Next</button>`}
+function sentenceZh(s){return s.replace(/[\u4e00-\u9fff]+/g,m=> zh(m, phrasePinyin(m)))}
+function phrasePinyin(m){let out=[];let i=0;let keys=Object.keys(zmap).sort((a,b)=>b.length-a.length);while(i<m.length){let found='';for(const k of keys){if(m.startsWith(k,i)){found=k;break}} if(found){out.push(zmap[found]);i+=found.length}else{i++}}return out.join(' ')}
+function checkQA(btn,i){if(locked)return;locked=true;total++;let q=questions[idx];if(i===q.c){score++;btn.classList.add('correct');fb.textContent='Correct!'}else{btn.classList.add('wrong');fb.textContent='Not quite. The correct answer is highlighted in green.';wrongs.push({level:'Q&A',question:q.q.join(''),your:btn.innerText.replace(/\n/g,' '),correct:q.a[q.c]});[...document.querySelectorAll('.option')].forEach(b=>{if(b.innerText.includes(q.a[q.c].replace(/[。？！]/g,'')))b.classList.add('correct')})}document.getElementById('next').classList.remove('hidden')}
+function next(){idx++; if(idx<questions.length){ if(level===1)renderVocab(); else if(level===2)renderTrans(); else renderQA(); } else { if(mode==='all'&&level===1){level=2;prepTrans()} else if(mode==='all'&&level===2){level=3;prepQA()} else finish(); }}
+function finish(){let pct=total?Math.round(score/total*100):0;app.innerHTML=`<div class="center"><h1>Game Complete!</h1><div class="scoreNum">${pct}/100</div><p>You answered ${score} out of ${total} questions correctly.</p><button class="btn" onclick="renderHome()">Back to Home</button><button class="btn secondary" onclick="start(mode)">Restart This Mode</button>${wrongs.length?`<button class="btn warn" onclick="redoWrong()">Practice Wrong Questions</button><button class="btn secondary" onclick="showWrongs()">View Mistake Table</button>`:''}</div>`}
+function showWrongs(){app.innerHTML=`<h1>Mistake Table</h1><table class="reviewTable"><tr><th>Level</th><th>Question</th><th>Your answer</th><th>Correct answer</th></tr>${wrongs.map(w=>`<tr><td>${w.level}</td><td>${w.question}</td><td>${w.your}</td><td>${w.correct}</td></tr>`).join('')}</table><button class="btn" onclick="finish()">Back</button>`}
+function redoWrong(){let old=[...wrongs];wrongs=[];score=0;total=0;idx=0;let first=old[0]?.level;if(first==='Vocabulary'){level=1;questions=old.map(w=>{let item=vocab.find(v=>v.zh===w.correct||v.en===w.correct)||vocab[0];return {type:w.question.match(/[\u4e00-\u9fff]/)?'zh2en':'en2zh',item}});renderVocab()}else if(first==='Translation'){level=2;questions=old.map(w=>translationQ.find(q=>q.en===w.question)).filter(Boolean);renderTrans()}else{level=3;questions=old.map(w=>qa.find(q=>q.q.join('')===w.question)).filter(Boolean);renderQA()}}
+renderHome();
+</script>
+</body>
+</html>
